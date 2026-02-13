@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum TileShape {
+  SQUARE
+  RECTANGLE
+  HEX
+  TRIANGLE
+  CIRCLE
+}
+
+model Tile {
+  id              String           @id @default(cuid())
+  name            String
+  shape           TileShape
+  color           String
+  widthMm         Int
+  heightMm        Int
+  thicknessMm     Int?
+  priceCents      Int
+  groutGapMm      Int              @default(2)
+  sku             String           @unique
+  description     String?
+  textureImageUrl String?
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  remodelRequests RemodelRequest[]
+}
+
+model RemodelRequest {
+  id                 String   @id @default(cuid())
+  wallWidthCm        Int
+  wallHeightCm       Int
+  wallImageUrl       String
+  hasWindow          Boolean
+  windowWidthCm      Int?
+  windowHeightCm     Int?
+  notes              String?
+  selectedTileId     String?
+  selectedTile       Tile?    @relation(fields: [selectedTileId], references: [id])
+  estimateTotalCents Int?
+  previewImageUrl    String?
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@index([selectedTileId])
+}
